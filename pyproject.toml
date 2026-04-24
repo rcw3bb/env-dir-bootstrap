@@ -1,0 +1,23 @@
+[project]
+name = "env-dir-bootstrap"
+version = "1.0.0"
+description = "A Python package that provides a simple way to bootstrap a directory environment variable with the content coming from the distribution package."
+authors = [
+    { name = "Ronaldo Webb", email = "ron@ronella.xyz" }
+]
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "env_dir_bootstrap" }]
+
+[tool.poetry.group.dev.dependencies]
+black = "*"
+pylint = "*"
+pytest = "*"
+pytest-cov = "*"
