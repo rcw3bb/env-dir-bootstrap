@@ -26,10 +26,10 @@ class TestEnvDirBootstrap:
         """Constructor stores all three parameters as private attributes."""
         instance = EnvDirBootstrap("MY_VAR", ["a.txt", "b/"], "my_package")
         assert instance._env_var == "MY_VAR"  # pylint: disable=protected-access
-        assert instance._resources == [
+        assert instance._resources == (
             "a.txt",
             "b/",
-        ]  # pylint: disable=protected-access
+        )  # pylint: disable=protected-access
         assert instance._package == "my_package"  # pylint: disable=protected-access
 
     # ------------------------------------------------------------------
@@ -132,7 +132,7 @@ class TestEnvDirBootstrap:
         monkeypatch.setenv("MY_DIR", str(target))
         instance = EnvDirBootstrap("MY_DIR", [], "my_package")
         result = instance.resolve("config.yaml")
-        assert result == target / "config.yaml"
+        assert result == target.resolve() / "config.yaml"
 
     def test_resolve_raises_when_env_var_set_and_path_missing(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

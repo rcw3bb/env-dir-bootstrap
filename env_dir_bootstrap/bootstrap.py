@@ -11,9 +11,9 @@ distribution package resources driven by an environment variable.
 import importlib.resources
 import importlib.resources.abc
 import os
-from logenrich import setup_logger
 from collections.abc import Sequence
 from pathlib import Path
+from logenrich import setup_logger
 
 
 class EnvDirBootstrap:
@@ -46,7 +46,7 @@ class EnvDirBootstrap:
         :since: 1.0.0
         """
         self._env_var = env_var
-        self._resources = resources
+        self._resources = tuple(resources)
         self._package = package
         self._logger = setup_logger(__name__)
 
@@ -156,10 +156,18 @@ class EnvDirBootstrap:
             and the resource cannot be found in the package.
         :author: Ronaldo Webb
         :since: 1.0.0
+
+        .. note::
+            When the environment variable is unset, the path is derived
+            directly from the installed package resource tree.  The package
+            must therefore be installed as an **unpacked directory** (the
+            default for ``pip install`` and ``poetry install``).  Zip-archived
+            wheels or zip-import environments are not supported by this
+            fallback path.
         """
         env_dir = self._get_env_dir()
         if env_dir is not None:
-            path = Path(env_dir) / name
+            path = Path(env_dir).resolve() / name
             if path.exists():
                 return path
             raise FileNotFoundError(f"Path does not exist under '{env_dir}': {name}")
