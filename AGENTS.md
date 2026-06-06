@@ -23,6 +23,7 @@ Add dependencies: `poetry add <pkg>` / `poetry add --dev <pkg>`
 - README.md — project documentation
 - .gitignore — excludes IDE files, `__pycache__`, `.env`, `*.log`, `.venv`
 - .gitattributes — enforces LF line endings for non-Windows files
+- .github/workflows/tests.yml — Tests: pylint (10/10), pytest ≥90% coverage
 
 ## Rules
 
