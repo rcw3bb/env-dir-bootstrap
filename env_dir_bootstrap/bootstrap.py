@@ -13,8 +13,7 @@ import importlib.resources.abc
 import os
 from collections.abc import Sequence
 from pathlib import Path
-
-from .util import setup_logger
+from logenrich import setup_logger
 
 
 class EnvDirBootstrap:
@@ -47,7 +46,7 @@ class EnvDirBootstrap:
         :since: 1.0.0
         """
         self._env_var = env_var
-        self._resources = resources
+        self._resources = tuple(resources)
         self._package = package
         self._logger = setup_logger(__name__)
 
@@ -108,9 +107,10 @@ class EnvDirBootstrap:
         Bootstrap the environment directory.
 
         Creates the directory specified by the environment variable and
-        copies the configured resources into it.  If the environment variable
-        is not set, or if the directory already exists, this method returns
-        immediately without making any changes.
+        copies any resources that are not already present in it.  If the
+        environment variable is not set this method returns immediately
+        without making any changes.  Resources that already exist in the
+        target directory are left untouched.
 
         :author: Ronaldo Webb
         :since: 1.0.0
@@ -123,17 +123,22 @@ class EnvDirBootstrap:
             )
             return
         target = Path(env_dir)
-        if target.exists():
-            self._logger.debug("Directory '%s' already exists; skipping setup.", target)
-            return
-        target.mkdir(parents=True)
+        target.mkdir(parents=True, exist_ok=True)
+        copied = 0
         for resource in self._resources:
+            if (target / resource).exists():
+                self._logger.debug(
+                    "Resource '%s' already exists in '%s'; skipping.", resource, target
+                )
+                continue
             self._copy_resource(resource, target)
-        self._logger.info(
-            "Directory '%s' bootstrapped with %d resource(s).",
-            target,
-            len(self._resources),
-        )
+            copied += 1
+        if copied > 0:
+            self._logger.info(
+                "Directory '%s' bootstrapped with %d resource(s).",
+                target,
+                copied,
+            )
 
     def resolve(self, name: str) -> Path:
         """
@@ -151,10 +156,18 @@ class EnvDirBootstrap:
             and the resource cannot be found in the package.
         :author: Ronaldo Webb
         :since: 1.0.0
+
+        .. note::
+            When the environment variable is unset, the path is derived
+            directly from the installed package resource tree.  The package
+            must therefore be installed as an **unpacked directory** (the
+            default for ``pip install`` and ``poetry install``).  Zip-archived
+            wheels or zip-import environments are not supported by this
+            fallback path.
         """
         env_dir = self._get_env_dir()
         if env_dir is not None:
-            path = Path(env_dir) / name
+            path = Path(env_dir).resolve() / name
             if path.exists():
                 return path
             raise FileNotFoundError(f"Path does not exist under '{env_dir}': {name}")

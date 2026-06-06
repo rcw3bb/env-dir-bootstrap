@@ -11,3 +11,4 @@ with content from the distribution package.
 from .bootstrap import EnvDirBootstrap
 
 __all__ = ["EnvDirBootstrap"]
+__version__ = "1.0.0"

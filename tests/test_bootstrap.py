@@ -26,10 +26,10 @@ class TestEnvDirBootstrap:
         """Constructor stores all three parameters as private attributes."""
         instance = EnvDirBootstrap("MY_VAR", ["a.txt", "b/"], "my_package")
         assert instance._env_var == "MY_VAR"  # pylint: disable=protected-access
-        assert instance._resources == [
+        assert instance._resources == (
             "a.txt",
             "b/",
-        ]  # pylint: disable=protected-access
+        )  # pylint: disable=protected-access
         assert instance._package == "my_package"  # pylint: disable=protected-access
 
     # ------------------------------------------------------------------
@@ -45,19 +45,39 @@ class TestEnvDirBootstrap:
         instance.setup()
         assert not (tmp_path / "config.yaml").exists()
 
-    def test_setup_noop_when_dir_already_exists(
+    def test_setup_skips_existing_resources_when_dir_already_exists(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """setup() leaves an existing directory untouched."""
+        """setup() does not overwrite resources that already exist in the target."""
         target = tmp_path / "existing"
         target.mkdir()
         sentinel = target / "sentinel.txt"
         sentinel.write_text("hello", encoding="utf-8")
+        config = target / "config.yaml"
+        config.write_text("original", encoding="utf-8")
         monkeypatch.setenv("MY_DIR", str(target))
         instance = EnvDirBootstrap("MY_DIR", ["config.yaml"], "my_package")
         instance.setup()
         assert sentinel.read_text(encoding="utf-8") == "hello"
-        assert not (target / "config.yaml").exists()
+        assert config.read_text(encoding="utf-8") == "original"
+
+    def test_setup_copies_missing_resources_when_dir_already_exists(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """setup() copies missing resources even when the target directory already exists."""
+        target = tmp_path / "existing"
+        target.mkdir()
+        monkeypatch.setenv("MY_DIR", str(target))
+        mock_ref = MagicMock()
+        mock_ref.is_file.return_value = True
+        mock_ref.is_dir.return_value = False
+        mock_ref.read_bytes.return_value = b"new-content"
+        mock_files = MagicMock()
+        mock_files.joinpath.return_value = mock_ref
+        with patch("importlib.resources.files", return_value=mock_files):
+            instance = EnvDirBootstrap("MY_DIR", ["config.yaml"], "my_package")
+            instance.setup()
+        assert (target / "config.yaml").read_bytes() == b"new-content"
 
     def test_setup_creates_dir_and_copies_file_resource(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -112,7 +132,7 @@ class TestEnvDirBootstrap:
         monkeypatch.setenv("MY_DIR", str(target))
         instance = EnvDirBootstrap("MY_DIR", [], "my_package")
         result = instance.resolve("config.yaml")
-        assert result == target / "config.yaml"
+        assert result == target.resolve() / "config.yaml"
 
     def test_resolve_raises_when_env_var_set_and_path_missing(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

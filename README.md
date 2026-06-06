@@ -46,7 +46,9 @@ config_path = bootstrapper.resolve("config.yaml")
 
 Logging is configured via `logging.ini` at the project root. The log file is written to `env_dir_bootstrap.log`.
 
-## Components / Architecture
+## Development
+
+### Architecture
 
 ```mermaid
 graph TD
@@ -58,6 +60,48 @@ graph TD
     B -->|resolve| F[Resource Path]
     D -->|contains| F
 ```
+
+### Install dependencies
+
+```bash
+poetry install
+```
+
+### Run tests
+
+```bash
+poetry run pytest --cov=env_dir_bootstrap tests --cov-report html
+```
+
+### Format and lint
+
+```bash
+poetry run black env_dir_bootstrap
+poetry run pylint env_dir_bootstrap
+```
+
+## Publishing to PyPI
+
+### Prerequisites
+
+- A [PyPI](https://pypi.org/) account with an API token.
+
+### Configure the token
+
+```bash
+poetry config pypi-token.pypi <your-token>
+```
+
+### Build and publish
+
+```bash
+poetry publish --build
+```
+
+This builds the source distribution and wheel, then uploads them to PyPI in one step.
+
+> **Note:** PyPI releases are immutable. Once a version is published, it cannot be overwritten.  
+> To fix a mistake, yank the release via the PyPI web UI and publish a new version.
 
 ## [Changelog](CHANGELOG.md)
 
