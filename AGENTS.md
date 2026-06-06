@@ -31,8 +31,10 @@ Add dependencies: `poetry add <pkg>` / `poetry add --dev <pkg>`
 - Add docstrings to every module, class, and method; include `:author: Ronaldo Webb` and `:since: 1.0.0` (or current version for new symbols in later releases).
 - Use type hints on all arguments and return types; prefer `collections.abc` over deprecated `typing` types.
 - Follow SOLID, DRY, composition-over-inheritance, and dependency injection; decompose large methods into smaller private helpers; prefix private/protected members with `_`.
-- Name symbols: `snake_case` for functions/variables, `PascalCase` for classes, `UPPER_CASE` for constants.
-- Only add inline comments when the code is not self-explanatory.
+- Name conventions: `snake_case` for functions/variables, `PascalCase` for classes, `UPPER_CASE` for constants. Prefix private/protected members with `_`.
+- Decompose large methods into smaller private methods.
+- Never bypass `poetry` — use `poetry add` / `poetry add --dev` to manage dependencies.
+- Keep version numbers consistent across `AGENTS.md`, `pyproject.toml`, `README.md`, and `env_dir_bootstrap/__init__.py` (`__version__`). Update all four together on every version bump.- Only add inline comments when the code is not self-explanatory.
 - When using `.env` files for environment variables, use `python-dotenv`.
 - Maintain ≥80% test coverage; mirror package structure in `tests/`.
 - Linter must score 10/10; format before linting.

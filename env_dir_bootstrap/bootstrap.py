@@ -11,10 +11,9 @@ distribution package resources driven by an environment variable.
 import importlib.resources
 import importlib.resources.abc
 import os
+from logenrich import setup_logger
 from collections.abc import Sequence
 from pathlib import Path
-
-from .util import setup_logger
 
 
 class EnvDirBootstrap:
@@ -108,9 +107,10 @@ class EnvDirBootstrap:
         Bootstrap the environment directory.
 
         Creates the directory specified by the environment variable and
-        copies the configured resources into it.  If the environment variable
-        is not set, or if the directory already exists, this method returns
-        immediately without making any changes.
+        copies any resources that are not already present in it.  If the
+        environment variable is not set this method returns immediately
+        without making any changes.  Resources that already exist in the
+        target directory are left untouched.
 
         :author: Ronaldo Webb
         :since: 1.0.0
@@ -123,17 +123,22 @@ class EnvDirBootstrap:
             )
             return
         target = Path(env_dir)
-        if target.exists():
-            self._logger.debug("Directory '%s' already exists; skipping setup.", target)
-            return
-        target.mkdir(parents=True)
+        target.mkdir(parents=True, exist_ok=True)
+        copied = 0
         for resource in self._resources:
+            if (target / resource).exists():
+                self._logger.debug(
+                    "Resource '%s' already exists in '%s'; skipping.", resource, target
+                )
+                continue
             self._copy_resource(resource, target)
-        self._logger.info(
-            "Directory '%s' bootstrapped with %d resource(s).",
-            target,
-            len(self._resources),
-        )
+            copied += 1
+        if copied > 0:
+            self._logger.info(
+                "Directory '%s' bootstrapped with %d resource(s).",
+                target,
+                copied,
+            )
 
     def resolve(self, name: str) -> Path:
         """
