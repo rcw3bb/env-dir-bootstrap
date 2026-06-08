@@ -1,6 +1,6 @@
 ## Purpose
 
-`env-dir-bootstrap` (v1.0.0) is a Python library that bootstraps a directory from a distribution package into a path driven by an environment variable. On first run the directory is created and files are copied once from the package; subsequent runs leave the directory untouched. Stack: Python ≥3.14, Poetry 2.2 (PEP 621), Black, Pylint (10/10), Pytest + Pytest-Cov. Author: Ronaldo Webb <ron@ronella.xyz>.
+`env-dir-bootstrap` (v1.1.0) is a Python library that bootstraps a directory from a distribution package into a path driven by an environment variable. On first run the directory is created and files are copied once from the package; subsequent runs leave the directory untouched. Stack: Python ≥3.14, Poetry 2.2 (PEP 621), Black, Pylint (10/10), Pytest + Pytest-Cov. Author: Ronaldo Webb <ron@ronella.xyz>.
 
 Run tests with coverage: `poetry run pytest --cov=env_dir_bootstrap tests --cov-report html`
 Format + lint: `poetry run black env_dir_bootstrap; poetry run pylint env_dir_bootstrap`

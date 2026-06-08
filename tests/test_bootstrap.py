@@ -153,8 +153,8 @@ class TestEnvDirBootstrap:
         mock_ref = MagicMock()
         mock_ref.is_file.return_value = True
         mock_ref.is_dir.return_value = False
-        mock_ref.__str__ = lambda _self: "/mock/path/config.yaml"
         mock_files = MagicMock()
+        mock_files.__str__ = lambda _self: "/mock/path"
         mock_files.joinpath.return_value = mock_ref
         with patch("importlib.resources.files", return_value=mock_files):
             instance = EnvDirBootstrap("MY_DIR", [], "my_package")

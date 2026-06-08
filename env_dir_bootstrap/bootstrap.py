@@ -102,6 +102,23 @@ class EnvDirBootstrap:
             dest.mkdir(parents=True, exist_ok=True)
             self._copy_traversable(ref, dest)
 
+    def get_dir(self) -> Path:
+        """
+        Return the bootstrap directory path.
+
+        If the environment variable is set, returns its value as a resolved
+        :class:`~pathlib.Path`.  Otherwise, returns the path of the package
+        resource directory.
+
+        :return: Absolute :class:`~pathlib.Path` to the bootstrap directory.
+        :author: Ronaldo Webb
+        :since: 1.1.0
+        """
+        env_dir = self._get_env_dir()
+        if env_dir is not None:
+            return Path(env_dir).resolve()
+        return Path(str(importlib.resources.files(self._package)))
+
     def setup(self) -> None:
         """
         Bootstrap the environment directory.
@@ -122,7 +139,7 @@ class EnvDirBootstrap:
                 self._env_var,
             )
             return
-        target = Path(env_dir)
+        target = self.get_dir()
         target.mkdir(parents=True, exist_ok=True)
         copied = 0
         for resource in self._resources:
@@ -166,14 +183,19 @@ class EnvDirBootstrap:
             fallback path.
         """
         env_dir = self._get_env_dir()
+        base = (
+            Path(env_dir).resolve()
+            if env_dir is not None
+            else Path(str(importlib.resources.files(self._package)))
+        )
+        path = base / name
         if env_dir is not None:
-            path = Path(env_dir).resolve() / name
             if path.exists():
                 return path
             raise FileNotFoundError(f"Path does not exist under '{env_dir}': {name}")
         ref = importlib.resources.files(self._package).joinpath(name)
         if ref.is_file() or ref.is_dir():
-            return Path(str(ref))
+            return path
         raise FileNotFoundError(
             f"Resource '{name}' not found in package '{self._package}'."
         )

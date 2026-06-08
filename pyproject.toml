@@ -1,6 +1,6 @@
 [project]
 name = "env-dir-bootstrap"
-version = "1.0.0"
+version = "1.1.0"
 description = "A Python package that provides a simple way to bootstrap a directory environment variable with the content coming from the distribution package."
 readme = "README.md"
 license = {file = "LICENSE"}

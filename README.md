@@ -1,4 +1,4 @@
-# env-dir-bootstrap 1.0.0
+# env-dir-bootstrap 1.1.0
 
 > A Python library that bootstraps a directory from a distribution package into a path driven by an environment variable.
 
@@ -30,6 +30,9 @@ bootstrapper = EnvDirBootstrap(
 # Create the directory and copy resources once (no-op if it already exists).
 bootstrapper.setup()
 
+# Retrieve the resolved Path of the bootstrap directory.
+bootstrap_dir = bootstrapper.get_dir()
+
 # Resolve a resource path under the bootstrapped directory.
 config_path = bootstrapper.resolve("config.yaml")
 ```
@@ -44,7 +47,15 @@ config_path = bootstrapper.resolve("config.yaml")
 | `resources` | `Sequence[str]`   | File or sub-directory names within `package` to copy on first bootstrap.      |
 | `package`   | `str`             | Fully-qualified name of the package that contains the resources.              |
 
-Logging is configured via `logging.ini` at the project root. The log file is written to `env_dir_bootstrap.log`.
+### Methods
+
+| Method                    | Returns              | Description                                                                                                                                                   |
+|---------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `setup()`                 | `None`               | Creates the target directory and copies any resources not already present. No-op when the environment variable is unset or when individual resources already exist in the target directory. |
+| `get_dir()`               | `pathlib.Path`       | Returns the resolved bootstrap directory path. When the environment variable is set, returns its value as an absolute `Path`; otherwise returns the package resource directory path. |
+| `resolve(name)`           | `pathlib.Path`       | Returns the full path to `name` under the bootstrap directory. Raises `FileNotFoundError` when the path does not exist (or the package resource is missing when the environment variable is unset). |
+
+Logging is provided by [logenrich](https://pypi.org/project/logenrich/) and configured via `logging.ini` at the project root. The log file is written to `env_dir_bootstrap.log`.
 
 ## Development
 
